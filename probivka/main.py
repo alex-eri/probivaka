@@ -41,12 +41,14 @@ def wait_ofd(fptr: IFptr):
         )
         if unsentCount == 0:
             break
+        timeout = (unsentCount/2)+1
         logging.error(
-            "Не переданно документов %d с %s, ждём",
+            "Не переданно документов %d с %s, ждём %d",
             unsentCount,
             unsentDateTime.isoformat(),
+            timeout
         )
-        time.sleep(60)
+        time.sleep(timeout)
 
 
 @contextmanager
@@ -580,6 +582,8 @@ def main():
     for file_path in file_paths:
         try:
             docs.append(loadcsv(file_path, settings, ask=ask))
+        except FileNotFoundError:
+            logging.warning("Файл не найден %s", file_path)
         except Exception as e:
             logging.error(e)
             traceback.print_tb(e.__traceback__)
@@ -595,7 +599,7 @@ def main():
     if args.report:
         do_report(docs)
 
-    time.sleep(60)
+    #time.sleep(60)
 
 if __name__ == "__main__":
     main()
